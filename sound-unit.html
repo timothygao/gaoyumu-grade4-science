@@ -125,11 +125,10 @@ window.SOUND_SCENARIOS = [
 <header><div class="eyebrow">高语牧 · 四年级上册科学</div>
 <h1>第三单元《声音》 · 知识清单原句填空卷</h1>
 <p>按原照片第1—19条原句出题，共19题、80空。每题在原句中填空，后两轮只复练错空。另有13道生活情境题。</p>
-<p class="intro" style="margin-top:8px">V3：原句挖空版。旧版成绩单独保留。
-<a href="archive/sound-unit-v2.html">查看V2历史成绩</a> · <a href="archive/sound-unit-v1.html">查看V1历史成绩</a></p>
+<p class="intro">选择期中或期末复习，两个阶段独立记录。</p>
 <nav class="toplinks"><a href="./">返回科学题库</a></nav></header>
 <section class="section">
-<h2>选择练习内容</h2>
+<h2>选择复习阶段</h2><div class="mode-switch" aria-label="复习阶段"><button type="button" data-stage="期中">期中复习</button><button type="button" data-stage="期末">期末复习</button></div><h2 style="margin-top:18px">选择练习内容</h2>
 <div class="mode-switch"><button type="button" data-mode="memory"><span>基础填空</span><small>19题 · 80空 · 原句内填写</small></button><button type="button" data-mode="scene"><span>生活情境</span><small>13题 · 实验、判断与解释</small></button></div>
 <div class="list-control"><strong>按原照片顺序填写，答题自动保存；第二、三轮只重做错空。</strong><button type="button" id="expand-all" hidden>展开全部知识点</button></div>
 <div class="round-switch" aria-label="三轮练习"><button type="button" data-round="1">第 1 轮</button><button type="button" data-round="2">第 2 轮</button><button type="button" data-round="3">第 3 轮</button></div>
@@ -158,7 +157,7 @@ const $ = id => document.getElementById(id);
 const QUIZ_ID = "gaoyumu-grade4-science-sound-unit3-paragraph-v3";
 const table = {attempts: "quiz_attempts_secure", items: "quiz_item_results_secure"};
 const labels = {memory: "知识清单原句填空", scene: "生活情境"};
-const phase = type => "声音单元·" + labels[type];
+const phase = type => stage === "期末" ? "声音单元·" + labels[type] : "期中·声音单元·" + labels[type];
 const paragraphs = window.SOUND_PARAGRAPHS.map((source,index) => {
   let blank=0;
   const prompt=source.replace(/\[([^\]]+)\]/g,"____");
@@ -176,11 +175,12 @@ const bank = {
   }))
 };
 const normalize = value => value.normalize("NFKC").toLowerCase().replace(/[\s，。！？、,.!?；;：:（）()]/g, "");
-let semester = "2026秋", mode = "memory", round = 1;
+let semester = "2026秋", mode = "memory", round = 1, stage = "期末";
+try { const v = localStorage.getItem(QUIZ_ID+":stage"); if(v==="期中"||v==="期末") stage=v; } catch {}
 let state = load(), client, userId, inCloud = false;
 
 function key() {
-  return QUIZ_ID + ":" + semester;
+  return QUIZ_ID + ":" + semester + (stage === "期中" ? ":期中" : "");
 }
 function load() {
   try {
@@ -225,6 +225,7 @@ function renderHistory() {
   }).join("") || "<p>交卷后可在这里查看分数与错题。</p>";
 }
 function render() {
+  document.querySelectorAll("[data-stage]").forEach(button => { const on = button.dataset.stage === stage; button.classList.toggle("active", on); button.setAttribute("aria-pressed", String(on)); button.disabled=inCloud; });
   const record = currentRecord(mode, round);
   const questions = required();
   const mastered = round > 1 && !questions.length;
@@ -238,7 +239,7 @@ function render() {
         (!currentRecord(mode, number - 1) || currentRecord(mode, number - 1).items.every(item => item.is_correct));
     }
   });
-  $("progress").textContent = labels[mode] + " · 第 " + round + " 轮 · " + (mode==="memory" ? new Set(questions.map(q=>q.topic)).size+" 题 · "+(record?.items.length ?? questions.length)+" 空" : (record?.items.length ?? questions.length)+" 题");
+  $("progress").textContent = stage + "复习 · " + labels[mode] + " · 第 " + round + " 轮 · " + (mode==="memory" ? new Set(questions.map(q=>q.topic)).size+" 题 · "+(record?.items.length ?? questions.length)+" 空" : (record?.items.length ?? questions.length)+" 题");
   $("grade").hidden = !!record || mastered;
   $("result").hidden = !record && !mastered;
   $("result").textContent = record
@@ -378,6 +379,7 @@ async function cloud(action) {
   inCloud = true;
   const controls = ["unlock", "sync", "restore", "semester"];
   controls.forEach(id => $(id).disabled = true);
+  document.querySelectorAll("[data-stage]").forEach(b=>b.disabled=true);
   $("cloud-status").textContent = "正在连接家庭档案……";
   try {
     $("cloud-status").textContent = await action();
@@ -386,8 +388,13 @@ async function cloud(action) {
   } finally {
     controls.forEach(id => $(id).disabled = false);
     inCloud = false;
+    document.querySelectorAll("[data-stage]").forEach(b=>b.disabled=false);
   }
 }
+document.querySelectorAll("[data-stage]").forEach(button => button.addEventListener("click", () => {
+  if(inCloud || stage===button.dataset.stage) return;
+  save(); stage=button.dataset.stage; round=1; try{localStorage.setItem(QUIZ_ID+":stage",stage)}catch{} state=load(); render();
+}));
 document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
   mode = button.dataset.mode;
   round = 1;
