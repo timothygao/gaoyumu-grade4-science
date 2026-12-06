@@ -5,9 +5,9 @@ const SB_URL="https://iqlnwzxmtjjgzisufljd.supabase.co";
 const SB_PUBLIC_KEY="sb_publishable_jnY3xbWPgPFBd6naW35bXQ_tzZcNOTE";
 const escape=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = id => document.getElementById(id);
-const QUIZ_ID = "gaoyumu-grade4-science-sound-unit3-v1";
+const QUIZ_ID = "gaoyumu-grade4-science-sound-unit3-allblanks-v2";
 const table = {attempts: "quiz_attempts_secure", items: "quiz_item_results_secure"};
-const labels = {memory: "基础填空", scene: "生活情境"};
+const labels = {memory: "知识清单逐空填词", scene: "生活情境"};
 const phase = type => "声音单元·" + labels[type];
 const bank = {
   memory: window.SOUND_QUESTIONS.map(([number, topic, prompt, ...answers]) => ({
@@ -88,19 +88,34 @@ function render() {
       (record.items.every(item => item.is_correct) ? "本卷已全部掌握。" : round < 3 ? "下一轮只复练错题和未作答题。" : "可在历史成绩中查看仍需巩固的题。")
     : mastered ? "题目已全部掌握。" : "";
   const drafts = state.drafts[draftKey()] || {};
-  $("questions").innerHTML = questions.map(q => {
+  // 原照片每条含多个下划线，逐空独立打分，按原图第1—19条收起展开。
+  const cards = questions.map(q => {
     const item = record?.items.find(item => item.correct_char === q.id);
     const value = item ? JSON.parse(item.given_answer).answer : drafts[q.id] || "";
     const choices = q.choices ? q.choices.map(choice =>
       '<label class="choice"><input type="radio" name="' + q.id + '" value="' + escape(choice) + '"' +
       (choice === value ? " checked" : "") + (record ? " disabled" : "") + '> ' + escape(choice) + '</label>'
-    ).join("") : '<input aria-label="第 ' + q.id.slice(1) + ' 题答案" class="qanswer" name="' + q.id +
-      '" autocomplete="off" value="' + escape(value) + '"' + (record ? " disabled" : "") + '>';
-    return '<fieldset class="question"><legend>' + escape(q.topic + " · " + q.id.slice(1)) + '</legend><p class="prompt">' +
+    ).join("") : '<input aria-label="第 ' + q.id.slice(1) + ' 空答案" class="qanswer" name="' + q.id +
+      '" autocomplete="off" placeholder="填写一个知识点" value="' + escape(value) + '"' + (record ? " disabled" : "") + '>';
+    const card = '<fieldset class="question"><legend>第 ' + escape(q.id.slice(1)) + ' 空</legend><p class="prompt">' +
       escape(q.prompt) + '</p>' + choices + (item ? '<div class="answer-reveal"><strong>' +
       (item.is_correct ? "✓ 答对" : value ? "需巩固" : "未作答") + '</strong><br>参考答案：' +
       escape(q.answers[0]) + (q.explanation ? '<br>' + escape(q.explanation) : "") + '</div>' : "") + '</fieldset>';
-  }).join("");
+    return {q,card};
+  });
+  const sections = new Map();
+  cards.forEach(({q,card}) => {
+    const match = q.topic.match(/^原图第(\d+)条\s*·\s*(.*)$/);
+    const name = match ? ("第 " + match[1] + " 条 · " + match[2]) : q.topic;
+    if (!sections.has(name)) sections.set(name,[]);
+    sections.get(name).push(card);
+  });
+  $("questions").innerHTML = [...sections].map(([topic,cards],i) =>
+    '<details class="source-group"' + (i===0||!!record?' open':'') + '><summary>' + escape(topic) +
+    ' <span class="source-count">' + cards.length + ' 个填空</span></summary><div class="source-items">' +
+    cards.join("") + '</div></details>'
+  ).join("");
+  $("expand-all").disabled = !questions.length;
   renderHistory();
 }
 function submit(event) {
@@ -224,6 +239,12 @@ document.querySelectorAll("[data-round]").forEach(button => button.addEventListe
   round = Number(button.dataset.round);
   render();
 }));
+$("expand-all").addEventListener("click", () => {
+  const sections = [...document.querySelectorAll(".source-group")];
+  const shouldOpen = sections.some(section => !section.open);
+  sections.forEach(section => {section.open = shouldOpen});
+  $("expand-all").textContent = shouldOpen ? "收起全部知识点" : "展开全部知识点";
+});
 $("paper").addEventListener("input", event => {
   const {name, value} = event.target;
   if (!name) return;
