@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3f8fc">
-<title>高语牧 · 四上科学《声音》单元｜三轮巩固</title>
+<title>高语牧 · 四上科学《声音》108空完整卷｜三轮巩固</title>
 <style>
 :root{--ink:#1c3548;--muted:#64798b;--blue:#246ea8;--teal:#167e77;--bg:#f3f8fc;--border:#d7e4ed;--red:#b44a38;--green:#1d7954}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -89,18 +89,32 @@ details summary{cursor:pointer;font-weight:800;color:#275c7a}
 .choice{display:block;padding:7px 0;cursor:pointer}
 fieldset.question{min-width:0;margin:12px 0;border:1px solid var(--border);border-radius:12px;background:white}
 .actions{display:flex}
+.source-group{margin:10px 0;border:1px solid #d5e3eb;border-radius:13px;background:#fff;overflow:hidden}
+.source-group>summary{cursor:pointer;padding:14px 15px;font-size:15px;font-weight:800;color:#265e76;background:#edf6fb;list-style-position:inside;display:flex;align-items:center;justify-content:space-between;gap:9px}
+.source-group>summary:hover{background:#e2f2fa}
+.source-group[open]>summary{border-bottom:1px solid #dce9ef}
+.source-count{white-space:nowrap;font-size:12px;font-weight:600;color:#54798a;background:#fff;border-radius:30px;padding:3px 8px}
+.source-items{padding:7px 12px 12px}
+.source-items .question{padding:11px 9px;margin:9px 0}
+.source-items .question legend{font-size:12px;color:#597589;font-weight:700}
+.source-items .prompt{margin:0 0 7px;font-size:15px;line-height:1.65}
+.source-items .qanswer{padding:9px}
+@media(max-width:600px){.source-group>summary{font-size:14px;padding:12px 10px}.source-items{padding:4px 7px}.source-items .question{margin:7px 0;padding:10px 7px}}
 </style>
-<script defer src="sound-unit-data.js"></script>
+<script defer src="sound-unit-data.js?v=full-108-v2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
-<script defer src="sound-unit-app.js"></script>
+<script defer src="sound-unit-app.js?v=full-108-v2"></script>
 </head><body><main class="container">
 <header><div class="eyebrow">高语牧 · 四年级上册科学</div>
-<h1>第三单元《声音》</h1>
-<p>先做一轮完整练习，再用两轮巩固错题和跳过的题。</p>
+<h1>第三单元《声音》 · 知识清单逐空完整版</h1>
+<p>严格对照你上传的两张知识清单，第1—19条逐空练习：108个基础填空＋13道生活情境题，第一轮做全卷，后两轮巩固错题。</p>
+<p class="intro" style="margin-top:8px">本页是修订V2。原先只有19个填空，旧版成绩没有被覆盖。
+<a href="archive/sound-unit-v1.html">查看旧版19空及历史成绩</a></p>
 <nav class="toplinks"><a href="./">返回科学题库</a></nav></header>
 <section class="section">
 <h2>选择练习内容</h2>
-<div class="mode-switch"><button type="button" data-mode="memory"><span>基础填空</span><small>19 题 · 知识点与实验结论</small></button><button type="button" data-mode="scene"><span>生活情境</span><small>13 题 · 实验、判断与解释</small></button></div>
+<div class="mode-switch"><button type="button" data-mode="memory"><span>基础填空</span><small>108空 · 原照片19条逐空覆盖</small></button><button type="button" data-mode="scene"><span>生活情境</span><small>13题 · 实验、判断与解释</small></button></div>
+<div class="list-control"><strong>按照片顺序练习：每条展开后填写，不需要一次填完（本机自动保存）</strong><button type="button" id="expand-all" class="skip">展开全部知识点</button></div>
 <div class="round-switch" aria-label="三轮练习"><button type="button" data-round="1">第 1 轮</button><button type="button" data-round="2">第 2 轮</button><button type="button" data-round="3">第 3 轮</button></div>
 <p id="progress" role="status"></p>
 </section>
