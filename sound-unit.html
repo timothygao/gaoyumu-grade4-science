@@ -157,7 +157,7 @@ const $ = id => document.getElementById(id);
 const QUIZ_ID = "gaoyumu-grade4-science-sound-unit3-paragraph-v3";
 const table = {attempts: "quiz_attempts_secure", items: "quiz_item_results_secure"};
 const labels = {memory: "知识清单原句填空", scene: "生活情境"};
-const phase = type => stage === "期末" ? "声音单元·" + labels[type] : "期中·声音单元·" + labels[type];
+const phase = type => stage + "·声音单元·" + labels[type];
 const paragraphs = window.SOUND_PARAGRAPHS.map((source,index) => {
   let blank=0;
   const prompt=source.replace(/\[([^\]]+)\]/g,"____");
@@ -359,7 +359,7 @@ async function restore() {
   const added = [];
   let pending = 0;
   for (const attempt of attempts) {
-    const type = Object.keys(labels).find(type => phase(type) === attempt.phase);
+    const type = Object.keys(labels).find(type => phase(type) === attempt.phase || (stage === "期末" && "声音单元·" + labels[type] === attempt.phase));
     if (!type || known.has(attempt.id)) continue;
     const items = await query(client.from(table.items).select("correct_char,expected_word,given_answer,is_correct")
       .eq("attempt_id", attempt.id));
