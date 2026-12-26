@@ -33,7 +33,8 @@ header button{background:transparent;border:0;font-size:14px;padding:7px 12px}#c
 .grid.g0,.grid.g1{grid-template-columns:repeat(5,minmax(0,1fr))}
 .q{min-width:0;scroll-margin-top:18px;overflow-wrap:anywhere}.q label,.prompt{display:block;margin:0 0 8px;font-size:18px;font-weight:550}
 .q .num{font-weight:500;font-size:13px;margin-right:7px;color:#738780;font-variant-numeric:tabular-nums}
-.grid .q label,.grid .q .prompt{font-size:21px}.grid.g0 label,.grid.g1 label{font:600 18px/1.4 Georgia,"Times New Roman","Noto Serif",serif;min-height:28px}.grid.g0 .num,.grid.g1 .num{display:none}
+.grid .q label,.grid .q .prompt{font-size:21px}.readingNo{color:var(--teal);font-size:15px;white-space:nowrap}
+#dock #dockCloud.verified{color:#185b4e;background:#eaf4ec}.grid.g0 label,.grid.g1 label{font:600 18px/1.4 Georgia,"Times New Roman","Noto Serif",serif;min-height:28px}.grid.g0 .num,.grid.g1 .num{display:none}
 .grid input{text-align:center;letter-spacing:.1em;height:52px;background:#fcfdf9}
 .q input:focus{background:white}.list .q+.q{border-top:1px dashed #dce4d9;padding-top:19px;margin-top:20px}
 .list .q input{max-width:360px}.choice{display:flex;gap:7px}.choice button{flex:1;font-size:18px;font-weight:500;padding:10px 6px}
@@ -251,8 +252,8 @@ function feedback(q){
   return '';
 }
 function field(q){
-  const n='<span class="num">'+String(q.id).padStart(2,'0')+'</span>';
-  const title=q.g===10?'①②③'[q.id-61]:n+(q.label?q.label+'．':'')+richPrompt(q);
+  const n='<span class="num">'+String(q.id).padStart(2,'0')+'　</span>';
+  const title=q.g===10?'①②③'[q.id-61]:(q.label?'<span class="readingNo">'+(q.id===68?'':'第 '+q.label+' 题　')+'</span>':n)+richPrompt(q);
   const start='<div id="q'+q.id+'" data-id="'+q.id+'" class="q">';
   const heading='<div class="prompt">'+title+'</div>';
   const note=q.id===65?'<blockquote>第⑤段画直线的句子<br><u>随着数字技术的运用，游客参观莫高窟时不再是“走马观花”。</u></blockquote>':'';
@@ -526,8 +527,11 @@ function paintCloud(){
     savedN?info+'。':'已解锁。批改后自动上传，逐项核对。':'输入原家庭暗号后，批改结果会自动入库。';
   if(pending)message+=(saveIssue?' 尚有 ':' 本机暂存 ')+pending+' 项待上传。';
   $('cloudMessage').textContent=message;
-  $('dockCloud').hidden=!pending;
-  $('dockCloud').textContent=busy?'正在核对 '+pending+' 项…':pending+' 项待上传 · '+(unlocked?'点此重新同步':'点此解锁家庭云端');
+  const latest=saved[0];
+  $('dockCloud').hidden=!pending&&(!latest||!unlocked||!!reason);
+  $('dockCloud').classList.toggle('verified',!pending);
+  $('dockCloud').textContent=pending?(busy?'正在核对 '+pending+' 项…':pending+' 项待上传 · '+(unlocked?'点此重新同步':'点此解锁家庭云端')):
+    latest?'最近一次已入库 '+latest.items.length+' 项，其中错题 '+numberWrong(latest)+' 项 · 查看详情':'';
   $('showCloud').textContent=unlocked||session&&reason?'同步重试':'去解锁';
   $('showCloud').hidden=busy||(unlocked&&!reason&&!pending)||(!$('cloudPanel').hidden&&!unlocked&&!reason);
   $('unlockForm').hidden=unlocked;
@@ -571,7 +575,7 @@ function openCloud(){
   if(!unlocked)$('pass').focus();
 }
 $('cloudButton').onclick=openCloud;
-$('dockCloud').onclick=()=>{if(!busy){if(unlocked)sync();else openCloud()}};
+$('dockCloud').onclick=()=>{if(!busy){if(!waiting().length)setTab(3);else if(unlocked)sync();else openCloud()}};
 $('closeCloud').onclick=()=>{$('cloudPanel').hidden=true;paintCloud()};
 $('showCloud').onclick=()=>{if(unlocked||session&&reason)sync();else openCloud()};
 $('unlockForm').onsubmit=e=>{e.preventDefault();if(busy)return;const pass=$('pass').value.trim();$('pass').value='';if(pass)sync(pass)};
